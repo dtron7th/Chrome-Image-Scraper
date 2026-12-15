@@ -16,7 +16,7 @@ let probing = null, job = null;
 let crop = null;                 // { w, h } while every picture is cropped to one size
 
 const store = chrome.storage.local;
-const opts = { saveAs: 'folder', maxPictures: 500, tile: 190, ...await store.get(['saveAs', 'maxPictures', 'tile', 'cropSize']) };
+const opts = { saveAs: 'folder', maxPictures: 500, tile: 160, ...await store.get(['saveAs', 'maxPictures', 'tile', 'cropSize']) };
 
 // ---------------- helpers ----------------
 const svg = id => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), u = document.createElementNS('http://www.w3.org/2000/svg', 'use'); u.setAttribute('href', '#i-' + id); s.append(u); return s; };
@@ -606,10 +606,24 @@ const seg = () => { for (const b of $('#saveAs').children) b.setAttribute('aria-
 for (const b of $('#saveAs').children) b.onclick = () => { opts.saveAs = b.dataset.v; store.set({ saveAs: opts.saveAs }); seg(); };
 seg();
 
+// Filling the screen hides Chrome's own title bar, so the window's buttons are ours then
+const filled = async () => {
+  const on = (await chrome.windows.getCurrent()).state === 'fullscreen';
+  document.body.classList.toggle('filled', on);
+  $('#full').title = on ? 'Show in a normal window' : 'Fill the screen';
+  $('#full').setAttribute('aria-label', $('#full').title);
+};
 async function fullScreen() {
-  const w = await chrome.windows.getCurrent();
-  chrome.windows.update(w.id, { state: w.state === 'fullscreen' ? 'maximized' : 'fullscreen' });
+  const w = await chrome.windows.getCurrent(), on = w.state !== 'fullscreen';
+  store.set({ filled: on });
+  await chrome.windows.update(w.id, { state: on ? 'fullscreen' : 'maximized' });
+  setTimeout(filled, 150);
 }
+$('#wMin').onclick = async () => chrome.windows.update((await chrome.windows.getCurrent()).id, { state: 'minimized' });
+$('#wClose').onclick = async () => chrome.windows.remove((await chrome.windows.getCurrent()).id);
+addEventListener('resize', filled);
+addEventListener('focus', filled);
+filled();
 $('#full').onclick = fullScreen;
 
 addEventListener('keydown', e => {

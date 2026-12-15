@@ -14,8 +14,10 @@ async function openCollector(params) {
     chrome.runtime.sendMessage({ type: 'load', ...params }).catch(() => {});
     return;
   }
+  // fills the screen unless you last used it as a normal window
+  const { filled = true } = await chrome.storage.local.get('filled');
   await chrome.windows.create({
-    url: PAGE + '?' + new URLSearchParams(params), type: 'popup', state: 'maximized', focused: true
+    url: PAGE + '?' + new URLSearchParams(params), type: 'popup', state: filled ? 'fullscreen' : 'maximized', focused: true
   });
 }
 

@@ -12,7 +12,7 @@ A Chrome extension that collects every picture on a page (Google Images, Pintere
 
 1. Open a page with pictures, such as a Google Images search, and press the toolbar button.
 2. The page scrolls by itself while a card counts the pictures. Keep that page in front. **Open now** stops early and keeps what it has.
-3. The collector opens in its own big window.
+3. The collector opens in its own window and fills the screen. Minimize, switch to a normal window and Close are at the top of the side bar (F11 also switches).
 
 **Select:** click pictures, Shift+click for a range, or drag a box around them. Ctrl+A selects everything shown and Esc clears. Double-click opens a preview.
 
@@ -35,7 +35,7 @@ Downloads and Claude Export both use the crop. The originals stay as they were: 
 
 ## Claude Export
 
-This group in the side bar picks up to 20 of your selected pictures, the most Claude takes in one chat. The chosen ones are numbered in the picture area.
+This group in the side bar on the right picks up to 20 of your selected pictures, the most Claude takes in one chat. The chosen ones are numbered in the picture area.
 
 - **Search term** is filled in from the page's search bar. You can change it.
 - **Turn on picture matching** downloads a small AI model once (154 MB, OpenAI's CLIP from Hugging Face). After that the extension looks at each picture and ranks it by how well it shows the search term, updating as it goes. It all runs on your computer. Until it's turned on, only titles, file names and the site's own order are used. Search terms work best in English.

@@ -1,2 +1,2 @@
-1.4.0
-New Sozin look: smoked-glass panels, a side bar on the left, and Geist type, matching the desktop apps
+1.6.0
+Minimize, Maximize and Close are part of the glass now: the window fills the screen without Chrome's own title bar (the middle button switches back)
