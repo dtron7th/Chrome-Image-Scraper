@@ -1,2 +1,3 @@
-1.2.0
-Crop: set a width and height, and every picture is downloaded or copied at that size
+1.3.0
+Picture matching: Claude Export can look at the pictures themselves to find the ones closest to your search
+Moving the slider always brings back the closest pictures

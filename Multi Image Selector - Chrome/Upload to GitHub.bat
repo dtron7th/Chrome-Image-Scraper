@@ -1,9 +1,19 @@
 @echo off
-rem Uploads this folder to https://github.com/dtron7th/Multi-Image-Selector (branch main).
+rem Copies this folder into your local clone of https://github.com/dtron7th/Chrome-Image-Scraper, then commits and pushes it.
 rem Pushing a higher version in manifest.json + version.txt is what makes the extension offer an update.
-cd /d "%~dp0"
 title Upload Multi Image Selector to GitHub
-set REPO=https://github.com/dtron7th/Multi-Image-Selector.git
+set "CLONE=%USERPROFILE%\Documents\GitHub\Chrome-Image-Scraper"
+set "DEST=%CLONE%\Multi Image Selector - Chrome"
+
+if not exist "%CLONE%\.git" (
+  echo The folder "%CLONE%" was not found.
+  echo Clone Chrome-Image-Scraper in GitHub Desktop first, then run this again.
+  pause
+  exit /b 1
+)
+
+if /i not "%~dp0"=="%DEST%\" xcopy "%~dp0*" "%DEST%\" /E /I /Y /Q
+cd /d "%CLONE%"
 
 rem Use git if it's installed; otherwise the copy that comes with GitHub Desktop
 where git >nul 2>&1
@@ -12,32 +22,19 @@ if errorlevel 1 (
 )
 where git >nul 2>&1
 if errorlevel 1 (
-  echo Git was not found. Install GitHub Desktop or Git for Windows and run this again.
+  echo The files are copied. Open GitHub Desktop to commit and push them.
   pause
   exit /b 1
 )
 
-if not exist ".git" (
-  echo Setting up the folder for GitHub...
-  git init
-  git remote add origin %REPO%
-  git branch -M main
-)
-
-git config user.name >nul 2>&1 || git config user.name "dtron7th"
-git config user.email >nul 2>&1 || git config user.email "dtron7th@users.noreply.github.com"
-
-set /p VER=<version.txt
-echo.
-echo Uploading Multi Image Selector %VER% ...
+set /p VER=<"%DEST%\version.txt"
 git add -A
 git commit -m "Multi Image Selector %VER%"
-git push -u origin main
+git push origin main
 if errorlevel 1 (
   echo.
-  echo The upload did not go through. Check that the public repository
-  echo "Multi-Image-Selector" exists on your GitHub account and is empty the first time,
-  echo then run this again. You can also open this folder in GitHub Desktop and press "Push origin".
+  echo The files are copied, but the upload did not go through.
+  echo Open GitHub Desktop and press "Push origin" to finish.
   pause
   exit /b 1
 )

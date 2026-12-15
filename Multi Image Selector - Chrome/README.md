@@ -38,21 +38,22 @@ Downloads and Claude Export both use the crop. The originals stay as they were: 
 This group in the right tool bar picks up to 20 of your selected pictures, the most Claude takes in one chat. The chosen ones are numbered in the picture area.
 
 - **Search term** is filled in from the page's search bar. You can change it.
-- **Closest to the search** narrows your selected pictures to the ones that best match the term. Pictures it filters out go dark but stay selected. Closeness is judged from each picture's title, its file name and how high the site ranked it. It does not look at the picture itself.
-- **Get random pictures** takes a random 20 from whatever the slider leaves. Press it again for a different mix.
+- **Turn on picture matching** downloads a small AI model once (154 MB, OpenAI's CLIP from Hugging Face). After that the extension looks at each picture and ranks it by how well it shows the search term, updating as it goes. It all runs on your computer. Until it's turned on, only titles, file names and the site's own order are used. Search terms work best in English.
+- **Closest to the search** narrows your selected pictures to the best matches. Pictures it filters out go dark but stay selected. The closest ones come first.
+- **Get random pictures** takes a random 20 from whatever the slider leaves. Press it again for a different mix. Moving the slider or changing the term goes back to the closest ones.
 - **Copy images** puts them on the clipboard as one numbered sheet, because Chrome can only copy one picture at a time.
 - **Download** saves them as separate files in their own folder, ready to drag into Claude. File types Claude doesn't accept (AVIF, SVG, BMP) are converted to PNG.
 
 ## Updates
 
-Each time the collector window opens, it checks [github.com/dtron7th/Multi-Image-Selector](https://github.com/dtron7th/Multi-Image-Selector) for a newer version and asks before updating. The first time, it also asks for this folder, because Chrome only lets an extension write to a folder you choose.
+Each time the collector window opens, it checks [github.com/dtron7th/Chrome-Image-Scraper](https://github.com/dtron7th/Chrome-Image-Scraper) for a newer version and asks before updating. The first time, it also asks for this folder, because Chrome only lets an extension write to a folder you choose.
 
 **Publishing an update:**
 1. Raise `version` in `manifest.json`.
 2. Put the same number on the first line of `version.txt`, with what's new on the lines below.
-3. Run `Upload to GitHub.bat`.
+3. Put the changed files in the `Multi Image Selector - Chrome` folder of the local clone (`Documents\GitHub\Chrome-Image-Scraper`), then commit and push in GitHub Desktop. `Upload to GitHub.bat` does this step too.
 
-The repo has to be public, with these files at the top level. To use a different repo, change `REPO` in `config.js` and the address in `Upload to GitHub.bat`.
+The repo has to stay public. If it is renamed, or the folder inside it moves, change `REPO` or `FOLDER` in `config.js`.
 
 ## Files
 
@@ -63,4 +64,5 @@ The repo has to be public, with these files at the top level. To use a different
 | `collector.html`, `.css`, `.js` | The collector window |
 | `pictures.js` | Reads picture size and type, downloads, makes ZIPs |
 | `claude-export.js` | Ranks pictures against the search, makes the copy sheet, converts files for Claude |
+| `ai.js`, `ai/` | Picture matching: the model runner, its worker and word list |
 | `updater.js`, `config.js` | Update check and install |

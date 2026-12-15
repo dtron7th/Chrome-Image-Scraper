@@ -2,11 +2,13 @@
 //   Each time the window opens it reads version.txt from the GitHub repo. If that version is newer, it asks to
 //   update. "Update" downloads the new files, writes them into this extension's folder and restarts the extension.
 //   version.txt: first line = version, any further lines = what's new
-import { REPO, BRANCH, APP } from './config.js';
+import { REPO, BRANCH, FOLDER, APP } from './config.js';
 
+const ROOT = FOLDER ? FOLDER + '/' : '';
+const webPath = p => (ROOT + p).split('/').map(encodeURIComponent).join('/');
 const API = `https://api.github.com/repos/${REPO}/`;
 const RAW = `https://raw.githubusercontent.com/${REPO}/${BRANCH}/`;
-const MINE = /^(?:manifest\.json|version\.txt|README\.md|LICENSE|[\w-]+\.(?:js|css|html)|icons\/[\w-]+\.png)$/;   // the only files an update may write
+const MINE = /^(?:manifest\.json|version\.txt|README\.md|LICENSE|[\w-]+\.(?:js|css|html)|icons\/[\w-]+\.png|ai\/[\w.-]+\.(?:js|mjs|wasm|txt|gz))$/;   // the only files an update may write
 export const version = chrome.runtime.getManifest().version;
 
 const newer = (a, b) => {
@@ -25,9 +27,9 @@ async function grab(url, accept) {
 // → { state: 'new', version, notes } | { state: 'latest' } | { state: 'norepo' } | { state: 'offline' }
 export async function check() {
   let text;
-  try { text = await (await grab(`${API}contents/version.txt?ref=${BRANCH}`, 'application/vnd.github.raw')).text(); }
+  try { text = await (await grab(`${API}contents/${webPath('version.txt')}?ref=${BRANCH}`, 'application/vnd.github.raw')).text(); }
   catch {
-    try { text = await (await grab(RAW + 'version.txt?t=' + Date.now())).text(); }
+    try { text = await (await grab(RAW + webPath('version.txt') + '?t=' + Date.now())).text(); }
     catch (e) { return { state: e.status === 404 ? 'norepo' : 'offline' }; }
   }
   const [first, ...rest] = text.replace(/\r/g, '').split('\n').map(l => l.trim());
@@ -38,13 +40,14 @@ export async function check() {
 // Downloads every file of the new version and checks each against the fingerprint GitHub lists for it
 async function download(want, progress, signal) {
   const tree = await (await grab(`${API}git/trees/${BRANCH}?recursive=1`)).json();
-  const list = tree.tree.filter(f => f.type === 'blob' && MINE.test(f.path));
+  const list = tree.tree.filter(f => f.type === 'blob' && f.path.startsWith(ROOT))
+    .map(f => ({ ...f, path: f.path.slice(ROOT.length) })).filter(f => MINE.test(f.path));
   const total = list.reduce((s, f) => s + f.size, 0) || 1;
   let got = 0;
   const files = [];
   for (const f of list) {
     let data;
-    for (const [url, accept] of [[`${API}git/blobs/${f.sha}`, 'application/vnd.github.raw'], [RAW + f.path + '?t=' + Date.now()]]) {
+    for (const [url, accept] of [[`${API}git/blobs/${f.sha}`, 'application/vnd.github.raw'], [RAW + webPath(f.path) + '?t=' + Date.now()]]) {
       if (signal.aborted) throw new DOMException('', 'AbortError');
       try {
         const d = new Uint8Array(await (await grab(url, accept)).arrayBuffer());

@@ -3,6 +3,7 @@ import { resolve, fetchPicture, cropTo, Zip, TYPES } from './pictures.js';
 import { check, ask, version } from './updater.js';
 import { APP } from './config.js';
 import { MAX, closeness, forClaude, sheet } from './claude-export.js';
+import * as ai from './ai.js';
 
 const $ = s => document.querySelector(s);
 const sizeBtns = document.querySelectorAll('#sizes button');
@@ -74,7 +75,7 @@ async function load(params) {
     pics.length = 0; byKey.clear(); selected.clear(); active = anchor = null;
     $('#grid').replaceChildren(); size = type = 'all';
     $('#name').value = res.name; $('#exTerm').value = res.query || '';
-    exPicks = []; exRandom = false; $('#exMatch').value = 0;
+    exPicks = []; exRandom = false; $('#exMatch').value = 0; aim();
   }
   tab = id; source = res;
   const before = pics.length;
@@ -87,7 +88,7 @@ async function load(params) {
   $('#grid').append(frag);
   if (again) toast(pics.length > before ? `${plural(pics.length - before, 'new picture')} added` : 'No new pictures on that page');
   if (!again) $('#stage').scrollTop = 0;
-  refresh();
+  refresh(); look();
   if (!pics.length) empty('No pictures found', 'This page has no pictures big enough to collect. If it was still loading, press Rescan.');
   probeAll();
 }
@@ -264,12 +265,73 @@ $('#cropNo').onclick = $('#cropX').onclick = () => $('#crop').close();
 // ---------------- Claude Export ----------------
 let exPicks = [], exRandom = false, exStrip = '';
 
+// Picture matching: 'off' | 'getting' | 'starting' | 'on' | 'failed'
+let aiState = 'off', aiTeam = 0, aiTarget = null, aiAimed = 0, aiWhy = '', aiPart = 0;
+
+async function startAi() {
+  if (aiState === 'getting' || aiState === 'starting' || aiState === 'on') return;
+  aiState = 'getting'; aiPart = 0; aiView();
+  try {
+    aiTeam = await ai.start(p => { aiPart = p; if (p >= 1) aiState = 'starting'; aiView(); });
+    aiState = 'on'; aim(); look();
+  } catch (e) { aiState = 'failed'; aiWhy = e.message; console.warn('Picture matching:', e); }
+  exportGroup();
+}
+
+// The term changed: every picture already looked at is re-ranked at once
+async function aim() {
+  const mine = ++aiAimed, term = $('#exTerm').value.trim();
+  aiTarget = null;
+  if (aiState !== 'on' || !term) return exportGroup();
+  const t = await ai.lookFor(term).catch(() => null);
+  if (mine === aiAimed) { aiTarget = t; exportGroup(); }
+}
+
+// Looks at every picture, selected ones first, and updates the group as it goes
+let looking = 0, lastDraw = 0;
+async function look() {
+  if (aiState !== 'on') return;
+  const draw = now => { if (now || performance.now() - lastDraw > 250) { lastDraw = performance.now(); exportGroup(); } };
+  for (; looking < aiTeam; looking++) (async n => {
+    for (let p; (p = pics.find(p => !p.look && selected.has(p)) || pics.find(p => !p.look));) {
+      p.look = 'now';
+      p.vec = await ai.lookAt(p, n).catch(() => null);
+      p.look = 'done'; draw();
+    }
+    looking--; draw(true);
+  })(looking);
+}
+
+function aiView() {
+  const text = $('#aiText'), bar = $('#aiBar'), btn = $('#aiBtn');
+  const group = selected.size ? pics.filter(p => selected.has(p)) : pics, seen = group.filter(p => p.look === 'done').length;
+  const busy = aiState === 'on' && seen < group.length;
+  bar.hidden = aiState !== 'getting' && !busy;
+  bar.firstElementChild.style.width = (busy ? seen / group.length : aiPart) * 100 + '%';
+  btn.hidden = aiState !== 'off' && aiState !== 'failed';
+  btn.textContent = aiState === 'failed' ? 'Try again' : 'Turn on picture matching';
+  text.textContent = aiState === 'off' ? `Right now this only reads picture titles. Picture matching looks at the pictures themselves. It's a one-time ${ai.MEGABYTES} MB download.`
+    : aiState === 'getting' ? `Downloading picture matching… ${Math.floor(aiPart * 100)}%`
+    : aiState === 'starting' ? 'Starting picture matching…'
+    : aiState === 'failed' ? `Picture matching didn't start: ${aiWhy}. Using titles for now.`
+    : !pics.length ? '' : busy ? `Looking at pictures… ${seen} of ${group.length}`
+    : $('#exTerm').value.trim() ? 'Matched by looking at each picture' : 'Type a search term to match pictures';
+}
+$('#aiBtn').onclick = startAi;
+
 function exportGroup(shuffle) {
   const term = $('#exTerm').value.trim(), match = +$('#exMatch').value;
   const last = Math.max(1, pics.length - 1);
   // closest first; the slider keeps fewer and fewer of them
   const ranked = [];
-  pics.forEach((p, i) => { if (selected.has(p)) ranked.push([p, closeness(p, term, i / last)]); });
+  // what the picture shows counts for most; its title and place on the site settle close calls
+  let lo = Infinity, hi = -Infinity;
+  if (aiTarget) for (const p of pics) if (p.vec) { p.fit = ai.fit(p.vec, aiTarget); lo = Math.min(lo, p.fit); hi = Math.max(hi, p.fit); }
+  pics.forEach((p, i) => {
+    if (!selected.has(p)) return;
+    const title = closeness(p, term, i / last);
+    ranked.push([p, !aiTarget ? title : .85 * (p.vec && hi > lo ? (p.fit - lo) / (hi - lo) : .5) + .15 * title]);
+  });
   ranked.sort((a, b) => b[1] - a[1]);
   const pool = ranked.slice(0, Math.max(1, Math.ceil(ranked.length * (1 - match / 100)))).map(r => r[0]);
   const inPool = new Set(pool);
@@ -284,6 +346,7 @@ function exportGroup(shuffle) {
     p.card.querySelector('.num').textContent = n < 0 ? '' : n + 1;
     p.card.classList.toggle('out', selected.has(p) && !inPool.has(p));
   }
+  aiView();
   const n = exPicks.length, total = ranked.length;
   $('#exN').textContent = `${n} / ${MAX}`;
   $('#exInfo').textContent = !total ? 'Select pictures in the picture area to use them here.'
@@ -296,8 +359,7 @@ function exportGroup(shuffle) {
   if (sig !== exStrip) {
     exStrip = sig;
     $('#exStrip').replaceChildren(...exPicks.map((p, i) => {
-      const img = el('img'), b = el('button', '', img);
-      img.src = p.thumb || p.urls.at(-1); img.alt = '';
+      const b = p.mini ||= el('button', '', Object.assign(el('img'), { src: p.thumb || p.urls.at(-1), alt: '' }));
       b.title = `${i + 1}. ${p.alt || 'Untitled'}`; b.setAttribute('aria-label', `Show picture ${i + 1}`);
       b.onclick = () => { if (!shows(p)) { size = type = 'all'; refresh(); } setActive(p); p.card.scrollIntoView({ block: 'center' }); };
       return b;
@@ -359,7 +421,9 @@ async function downloadForClaude() {
   finally { endJob(); }
 }
 
-$('#exTerm').oninput = $('#exMatch').oninput = () => exportGroup();
+let aimTimer;   // changing the term or the slider always goes back to the closest pictures
+$('#exTerm').oninput = () => { exRandom = false; exportGroup(); clearTimeout(aimTimer); aimTimer = setTimeout(aim, 300); };
+$('#exMatch').oninput = () => { exRandom = false; exportGroup(); };
 $('#exRandom').onclick = () => {
   if (selected.size <= MAX && !+$('#exMatch').value) return toast(`Everything you selected already fits. Select more than ${MAX} to get a random mix.`);
   exRandom = true; exportGroup(true);
@@ -572,6 +636,7 @@ $('#checkUpd').onclick = async () => {
 };
 
 // ---------------- start ----------------
+ai.installed().then(yes => { if (yes) startAi(); }).catch(() => { });
 chrome.runtime.onMessage.addListener((m, sender) => {
   if (sender.id !== chrome.runtime.id) return;
   if (m.type === 'load') load(m);
