@@ -1,0 +1,66 @@
+# Sozin Multi Image Selector
+
+A Chrome extension that collects every picture on a page (Google Images, Pinterest, Flickr, or any site with pictures) and lets you pick and download them.
+
+## Install
+
+1. Open `chrome://extensions` in Chrome and turn on **Developer mode** (top right). Leave it on.
+2. Press **Load unpacked** and choose this folder.
+3. Press the puzzle icon in the toolbar and pin **Sozin Multi Image Selector**.
+
+## Use
+
+1. Open a page with pictures, such as a Google Images search, and press the toolbar button.
+2. The page scrolls by itself while a card counts the pictures. Keep that page in front. **Open now** stops early and keeps what it has.
+3. The collector opens in its own big window.
+
+**Select:** click pictures, Shift+click for a range, or drag a box around them. Ctrl+A selects everything shown and Esc clears. Double-click opens a preview.
+
+**Filters:** All, Large (1200 px or more on the long side), Medium (500 to 1199), Small (under 500), and file type.
+
+**Download:**
+- **Complete set** saves every collected picture, including any the filters are hiding.
+- **Selected** saves the ones you ticked.
+- **Single image** saves the last picture you clicked. If you haven't clicked one, it asks you to.
+
+Files go to `Downloads\Multi Image Selector\<name>`, or into one ZIP. If Chrome is set to ask where to save each file, ZIP asks only once.
+
+The extension looks for the full-size version of each picture. If a site refuses to send it, you get the largest copy that does load.
+
+## Crop
+
+**Crop** in the top bar opens a window for a width and height in pixels. Every picture is scaled to fill that size and the overhang is cut evenly from the edges, so all of them come out at exactly that size. Pictures smaller than the size are enlarged.
+
+Downloads and Claude Export both use the crop. The originals stay as they were: open the window again and press **Remove crop** to go back. Cropped GIFs become still PNG pictures, and AVIF becomes WebP.
+
+## Claude Export
+
+This group in the right tool bar picks up to 20 of your selected pictures, the most Claude takes in one chat. The chosen ones are numbered in the picture area.
+
+- **Search term** is filled in from the page's search bar. You can change it.
+- **Closest to the search** narrows your selected pictures to the ones that best match the term. Pictures it filters out go dark but stay selected. Closeness is judged from each picture's title, its file name and how high the site ranked it. It does not look at the picture itself.
+- **Get random pictures** takes a random 20 from whatever the slider leaves. Press it again for a different mix.
+- **Copy images** puts them on the clipboard as one numbered sheet, because Chrome can only copy one picture at a time.
+- **Download** saves them as separate files in their own folder, ready to drag into Claude. File types Claude doesn't accept (AVIF, SVG, BMP) are converted to PNG.
+
+## Updates
+
+Each time the collector window opens, it checks [github.com/dtron7th/Multi-Image-Selector](https://github.com/dtron7th/Multi-Image-Selector) for a newer version and asks before updating. The first time, it also asks for this folder, because Chrome only lets an extension write to a folder you choose.
+
+**Publishing an update:**
+1. Raise `version` in `manifest.json`.
+2. Put the same number on the first line of `version.txt`, with what's new on the lines below.
+3. Run `Upload to GitHub.bat`.
+
+The repo has to be public, with these files at the top level. To use a different repo, change `REPO` in `config.js` and the address in `Upload to GitHub.bat`.
+
+## Files
+
+| File | What it does |
+| --- | --- |
+| `background.js` | Toolbar button, starts scans, opens the window |
+| `scan.js`, `hook.js` | Run on the page: scroll, collect, find full-size links |
+| `collector.html`, `.css`, `.js` | The collector window |
+| `pictures.js` | Reads picture size and type, downloads, makes ZIPs |
+| `claude-export.js` | Ranks pictures against the search, makes the copy sheet, converts files for Claude |
+| `updater.js`, `config.js` | Update check and install |

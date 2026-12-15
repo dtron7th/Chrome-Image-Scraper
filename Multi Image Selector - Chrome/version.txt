@@ -1,0 +1,2 @@
+1.2.0
+Crop: set a width and height, and every picture is downloaded or copied at that size
