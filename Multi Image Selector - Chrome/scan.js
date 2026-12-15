@@ -135,14 +135,14 @@
   box.style.cssText = 'all:initial;position:fixed;z-index:2147483647;top:20px;left:50%;transform:translateX(-50%)';
   const ui = box.attachShadow({ mode: 'closed' });
   ui.innerHTML = `<style>
-    .card{display:flex;align-items:center;gap:16px;background:#272727;color:#fff;border:1px solid #3a3a3a;border-radius:12px;
-      padding:14px 14px 14px 18px;font:14px "Segoe UI",system-ui,sans-serif;box-shadow:0 12px 40px rgba(0,0,0,.55)}
-    .spin{width:22px;height:22px;border-radius:50%;border:3px solid #3d3d3d;border-top-color:#f90;animation:s .8s linear infinite;box-sizing:border-box}
+    .card{display:flex;align-items:center;gap:16px;background:linear-gradient(rgba(196,212,255,.1),rgba(196,212,255,.02)),rgba(11,16,34,.94);color:#f2f5ff;border:1px solid rgba(214,224,255,.24);border-radius:14px;
+      padding:14px 14px 14px 18px;font:14px "Segoe UI",system-ui,sans-serif;box-shadow:0 18px 50px rgba(2,4,12,.6)}
+    .spin{width:22px;height:22px;border-radius:50%;border:3px solid rgba(255,255,255,.14);border-top-color:#b0acff;animation:s .8s linear infinite;box-sizing:border-box}
     @keyframes s{to{transform:rotate(360deg)}}
-    b{font-weight:600;display:block}small{color:#aaa;font-size:12px}
-    button{font:600 13px "Segoe UI",system-ui,sans-serif;border:0;border-radius:18px;height:36px;padding:0 18px;cursor:pointer;background:#3d3d3d;color:#fff}
-    button:hover{background:#4c4c4c}button.go{background:#f90;color:#121212}button.go:hover{background:#ffab2e}
-    button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+    b{font-weight:600;display:block}small{color:#a3aecc;font-size:12px}
+    button{font:600 13px "Segoe UI",system-ui,sans-serif;border:0;border-radius:10px;height:36px;padding:0 16px;cursor:pointer;background:rgba(255,255,255,.1);color:#f2f5ff}
+    button:hover{background:rgba(255,255,255,.18)}button.go{background:linear-gradient(#7a74ff,#4e45e0);color:#fff}button.go:hover{background:linear-gradient(#8a84ff,#635bff)}
+    button:focus-visible{outline:2px solid #b0acff;outline-offset:2px}
     @media (prefers-reduced-motion:reduce){.spin{animation-duration:3s}}
   </style><div class="card" role="status"><div class="spin"></div><div><b></b><small>Keep this page in front while it scrolls</small></div>
   <button class="stop">Cancel</button><button class="go">Open now</button></div>`;

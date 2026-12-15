@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>Sozin Multi Image Selector</title>
 <link rel="icon" href="icons/32.png">
+<link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="collector.css">
 </head>
 <body>
@@ -28,34 +29,9 @@
   <symbol id="i-link" viewBox="0 0 24 24"><path d="M11 5H6.5A2.5 2.5 0 0 0 4 7.5v10A2.5 2.5 0 0 0 6.5 20h10a2.5 2.5 0 0 0 2.5-2.5V13M14 4h6v6M20 4l-9 9"/></symbol>
 </svg>
 
-<main>
-  <header class="top">
-    <span class="label"><svg><use href="#i-filter"/></svg>Filters</span>
-    <div class="pills" id="sizes" role="radiogroup" aria-label="Picture size">
-      <button role="radio" data-size="all">All <i></i></button>
-      <div class="group" role="none">
-      <button role="radio" data-size="large" title="1200 pixels or more on the long side">Large <i></i></button>
-      <button role="radio" data-size="medium" title="500 to 1199 pixels on the long side">Medium <i></i></button>
-      <button role="radio" data-size="small" title="Under 500 pixels on the long side">Small <i></i></button>
-      </div>
-    </div>
-    <span class="rule"></span>
-    <div class="drop">
-      <button class="pill" id="typeBtn" aria-haspopup="menu" aria-expanded="false"><span>All image files</span><svg><use href="#i-chev"/></svg></button>
-      <div class="menu" id="typeMenu" role="menu" hidden></div>
-    </div>
-    <button class="pill" id="cropBtn" title="Crop every picture to one size" aria-haspopup="dialog"><svg><use href="#i-crop"/></svg><span>Crop</span></button>
-    <span class="probe" id="probe" role="status" hidden><span class="spin"></span><span></span></span>
-    <label class="zoom">Size <input type="range" id="tile" min="110" max="360" step="10" aria-label="Thumbnail size"></label>
-  </header>
-  <section class="stage" id="stage" tabindex="-1">
-    <div class="grid" id="grid" role="group" aria-label="Collected pictures"></div>
-    <div class="empty" id="empty" hidden><div class="spin big" hidden></div><h1></h1><p></p></div>
-    <div class="marquee" id="marquee" hidden></div>
-  </section>
-</main>
-
 <aside>
+  <div class="brand"><img src="icons/128.png" alt=""><div><b>Multi Image Selector</b><span>Sozin - X</span></div></div>
+
   <div class="set">
     <h2 id="setName">No pictures yet</h2>
     <p id="setInfo"></p>
@@ -114,6 +90,33 @@
     <button class="round" id="full" title="Full screen (F11)" aria-label="Full screen"><svg><use href="#i-full"/></svg></button>
   </footer>
 </aside>
+
+<main>
+  <header class="top">
+    <span class="label"><svg><use href="#i-filter"/></svg>Filters</span>
+    <div class="pills" id="sizes" role="radiogroup" aria-label="Picture size">
+      <button role="radio" data-size="all">All <i></i></button>
+      <div class="group" role="none">
+      <button role="radio" data-size="large" title="1200 pixels or more on the long side">Large <i></i></button>
+      <button role="radio" data-size="medium" title="500 to 1199 pixels on the long side">Medium <i></i></button>
+      <button role="radio" data-size="small" title="Under 500 pixels on the long side">Small <i></i></button>
+      </div>
+    </div>
+    <span class="rule"></span>
+    <div class="drop">
+      <button class="pill" id="typeBtn" aria-haspopup="menu" aria-expanded="false"><span>All image files</span><svg><use href="#i-chev"/></svg></button>
+      <div class="menu" id="typeMenu" role="menu" hidden></div>
+    </div>
+    <button class="pill" id="cropBtn" title="Crop every picture to one size" aria-haspopup="dialog"><svg><use href="#i-crop"/></svg><span>Crop</span></button>
+    <span class="probe" id="probe" role="status" hidden><span class="spin"></span><span></span></span>
+    <label class="zoom">Size <input type="range" id="tile" min="110" max="360" step="10" aria-label="Thumbnail size"></label>
+  </header>
+  <section class="stage" id="stage" tabindex="-1">
+    <div class="grid" id="grid" role="group" aria-label="Collected pictures"></div>
+    <div class="empty" id="empty" hidden><div class="spin big" hidden></div><h1></h1><p></p></div>
+    <div class="marquee" id="marquee" hidden></div>
+  </section>
+</main>
 
 <dialog id="view" aria-label="Preview">
   <button class="round nav" id="vPrev" aria-label="Previous picture"><svg><use href="#i-left"/></svg></button>

@@ -62,7 +62,7 @@ export async function sheet(blobs, crop) {
     g.fillStyle = '#ececec'; g.fillRect(x, y, cw, ch);
     g.drawImage(b, x + (cw - w) / 2, y + (ch - h) / 2, w, h);
     g.fillStyle = '#121212'; g.beginPath(); g.roundRect(x + 8, y + 8, 48, 38, 8); g.fill();
-    g.fillStyle = '#f90'; g.fillText(i + 1, x + 32, y + 28);
+    g.fillStyle = '#fff'; g.fillText(i + 1, x + 32, y + 28);
     b.close?.();
   }
   return c.convertToBlob({ type: 'image/png' });

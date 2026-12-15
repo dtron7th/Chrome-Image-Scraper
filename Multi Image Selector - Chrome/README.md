@@ -35,7 +35,7 @@ Downloads and Claude Export both use the crop. The originals stay as they were: 
 
 ## Claude Export
 
-This group in the right tool bar picks up to 20 of your selected pictures, the most Claude takes in one chat. The chosen ones are numbered in the picture area.
+This group in the side bar picks up to 20 of your selected pictures, the most Claude takes in one chat. The chosen ones are numbered in the picture area.
 
 - **Search term** is filled in from the page's search bar. You can change it.
 - **Turn on picture matching** downloads a small AI model once (154 MB, OpenAI's CLIP from Hugging Face). After that the extension looks at each picture and ranks it by how well it shows the search term, updating as it goes. It all runs on your computer. Until it's turned on, only titles, file names and the site's own order are used. Search terms work best in English.
@@ -62,6 +62,7 @@ The repo has to stay public. If it is renamed, or the folder inside it moves, ch
 | `background.js` | Toolbar button, starts scans, opens the window |
 | `scan.js`, `hook.js` | Run on the page: scroll, collect, find full-size links |
 | `collector.html`, `.css`, `.js` | The collector window |
+| `fonts.css` | The Geist typefaces (SIL Open Font License) |
 | `pictures.js` | Reads picture size and type, downloads, makes ZIPs |
 | `claude-export.js` | Ranks pictures against the search, makes the copy sheet, converts files for Claude |
 | `ai.js`, `ai/` | Picture matching: the model runner, its worker and word list |
