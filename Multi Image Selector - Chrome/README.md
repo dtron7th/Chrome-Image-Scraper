@@ -46,7 +46,7 @@ This group in the right tool bar picks up to 20 of your selected pictures, the m
 
 ## Updates
 
-Each time the collector window opens, it checks [github.com/dtron7th/Chrome-Image-Scraper](https://github.com/dtron7th/Chrome-Image-Scraper) for a newer version and asks before updating. The first time, it also asks for this folder, because Chrome only lets an extension write to a folder you choose.
+Each time the collector window opens, it checks [github.com/dtron7th/Chrome-Image-Scraper](https://github.com/dtron7th/Chrome-Image-Scraper) for a newer version and asks before updating. The first time, it also asks for this folder, because Chrome only lets an extension write to a folder you choose. If the new files are already in this folder (copied in, or pulled with git), it only offers a restart.
 
 **Publishing an update:**
 1. Raise `version` in `manifest.json`.

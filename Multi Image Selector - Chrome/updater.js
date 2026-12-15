@@ -24,17 +24,30 @@ async function grab(url, accept) {
   return r;
 }
 
-// → { state: 'new', version, notes } | { state: 'latest' } | { state: 'norepo' } | { state: 'offline' }
+// What's in the extension's folder right now. It can be newer than what Chrome is running: files that were replaced
+// by hand or by git only need a restart, not a download.
+async function inFolder() {
+  const get = async f => (await fetch(chrome.runtime.getURL(f), { cache: 'no-store' })).text();
+  try {
+    const v = JSON.parse(await get('manifest.json')).version;
+    if (!newer(v, version)) return null;
+    const [first, ...rest] = (await get('version.txt')).replace(/\r/g, '').split('\n').map(l => l.trim());
+    return { state: 'new', version: v, notes: first === v ? rest.filter(Boolean) : [], ready: true };
+  } catch { return null; }
+}
+
+// → { state: 'new', version, notes, ready } | { state: 'latest' } | { state: 'norepo' } | { state: 'offline' }
 export async function check() {
+  const here = await inFolder();
   let text;
   try { text = await (await grab(`${API}contents/${webPath('version.txt')}?ref=${BRANCH}`, 'application/vnd.github.raw')).text(); }
   catch {
     try { text = await (await grab(RAW + webPath('version.txt') + '?t=' + Date.now())).text(); }
-    catch (e) { return { state: e.status === 404 ? 'norepo' : 'offline' }; }
+    catch (e) { return here || { state: e.status === 404 ? 'norepo' : 'offline' }; }
   }
   const [first, ...rest] = text.replace(/\r/g, '').split('\n').map(l => l.trim());
   const v = first.replace(/^v/i, '');
-  return newer(v, version) ? { state: 'new', version: v, notes: rest.filter(Boolean) } : { state: 'latest' };
+  return newer(v, here ? here.version : version) ? { state: 'new', version: v, notes: rest.filter(Boolean) } : here || { state: 'latest' };
 }
 
 // Downloads every file of the new version and checks each against the fingerprint GitHub lists for it
@@ -124,7 +137,7 @@ export function ask(found, currentTab) {
     $('.msg').classList.toggle('bad', s === 'failed');
     $('.bar').hidden = s !== 'downloading' && s !== 'installing';
     $('.notes').hidden = s !== 'ask' || !found.notes.length;
-    $('.yes').textContent = { ask: 'Update', failed: 'Try again', folder: 'Choose folder' }[s] || 'Updating…';
+    $('.yes').textContent = { ask: found.ready ? 'Restart' : 'Update', failed: 'Try again', folder: 'Choose folder' }[s] || 'Updating…';
     $('.yes').disabled = s === 'downloading' || s === 'installing';
     $('.no').textContent = s === 'downloading' ? 'Cancel' : 'Later';
     $('.no').disabled = s === 'installing';
@@ -136,12 +149,16 @@ export function ask(found, currentTab) {
   async function finish(dir) {
     view('installing', `Installing. ${APP} will restart in a moment.`); pct(100);
     await install(dir, files);
+    await restart();
+  }
+  async function restart() {
     await chrome.storage.local.set({ justUpdated: { tab: currentTab() } });
     chrome.runtime.reload();
   }
 
   async function go() {
     try {
+      if (found.ready) { view('installing', 'Restarting…'); return await restart(); }
       if (state === 'folder') {
         let dir;
         try { dir = await showDirectoryPicker({ id: 'sozin-mis', mode: 'readwrite' }); } catch (e) { if (e.name === 'AbortError') return; throw e; }
@@ -168,6 +185,6 @@ export function ask(found, currentTab) {
   $('.no').onclick = $('.x').onclick = () => { if (state !== 'installing') dlg.close(); };
   dlg.oncancel = e => { if (state === 'installing') e.preventDefault(); };
   dlg.onclose = () => ctl?.abort();
-  view('ask', `${APP} ${found.version} is ready. You have ${version}. Update now?` + (currentTab() ? ' The window restarts afterwards, so download anything you want to keep first.' : ''));
+  view('ask', (found.ready ? `Version ${found.version} is already in the extension's folder. Restart the extension to use it?` : `${APP} ${found.version} is ready. You have ${version}. Update now?`) + (currentTab() ? ' The window restarts afterwards, so download anything you want to keep first.' : ''));
   dlg.showModal();
 }
